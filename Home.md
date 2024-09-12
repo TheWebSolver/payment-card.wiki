@@ -8,11 +8,11 @@ This package can be used to validate various Payment Cards such as Debit/Credit 
 
 ## Features
 
-- [Enum Cases](..blob/main/Src/PaymentCard.php): Common Payment Cards
-- [Card Interface](..blob/main/Src/CardInterface.php): Contract to create implementation of Payment Card
-- [Factory](..blob/main/Src/CardFactory.php): Card Factory to create Payment Cards on demand from an array, a PHP file, or a [JSON](..blob/main/Resource/paymentCards.json) file (recommended)
-- [CardType](..blob/main/Src/CardType.php): Abstract class to be extended by any named PHP class. Eg: [test Napas Card](../blob/main/Tests/Resource/NapasCard.php)
-- [Traits](..blob/main/Src/Traits): Promote composition over inheritance for maximum flexibility and fluent Developer Experience
+- [Enum Cases](../blob/main/Src/PaymentCard.php): Common Payment Cards
+- [Card Interface](../blob/main/Src/CardInterface.php): Contract to create implementation of Payment Card
+- [Factory](../blob/main/Src/CardFactory.php): Card Factory to create Payment Cards on demand from an array, a PHP file, or a [JSON](../blob/main/Resource/paymentCards.json) file (recommended)
+- [CardType](../blob/main/Src/CardType.php): Abstract class to be extended by any named PHP class. Eg: [test Napas Card](../blob/main/Tests/Resource/NapasCard.php)
+- [Traits](../blob/main/Src/Traits): Promote composition over inheritance for maximum flexibility and fluent Developer Experience
 
 ## Quick Setup
 
@@ -34,7 +34,7 @@ To validate Payment Card, either using defaults or from your Payment Cards defin
 
 > In the first-party PHP Validator package (currently in development and unfortunately not available), this is provided as a validation rule and you do not need to manually create your own class.
 
-For more details, check [default Payment Cards](..blob/main/Src/PaymentCard.php) with Schema defined in a [JSON file](..blob/main/Resource/paymentCards.json) as well as other [test files](../blob/main/Tests/Resource) example.
+For more details, check [default Payment Cards](../blob/main/Src/PaymentCard.php) with Schema defined in a [JSON file](../blob/main/Resource/paymentCards.json) as well as other [test files](../blob/main/Tests/Resource) example.
 
 ```php
 namespace App\Validation;
