@@ -27,18 +27,29 @@ $cardFactory = (new CardFactory())->withPayload($payload);
 
 ## Set/Reset Global Card Class
 
+You can use a concrete Payment Card class that will be instantiated when creating cards from your $payload.
+
+> ⚡ If your $payload uses [`classname` Schema Key](#schema) to define custom classname, it'll override the globally set Card classname ([Napas Card] as in the example below).
+
 ```php
+use TheWebSolver\Codegarage\Test\Resource\NapasCard;
+
 $payload     = 'path/to/cards.json';
 $cardFactory = (new CardFactory($payload));
 
-CardFactory::setGlobalCardClass(\App\Validation\CustomPaymentCard::class);
+CardFactory::setGlobalCardClass(NapasCard::class);
 
 foreach ($cardFactory->createCards() as $card) {
-    $card instanceof CustomPaymentCard // true
+    $isNapasCardInstance = $card instanceof NapasCard; // true
 }
 
-// If you do not need "CustomPaymentCard" class when factory uses different payload.
+// If you want to switch to an anonymous class from
+// "NapasCard" class on subsequent card creation.
 CardFactory::resetGlobalCardClass();
+
+foreach ($cardFactory->createCards() as $card) {
+    $isNapasCardInstance = $card instanceof NapasCard; // false
+}
 ```
 
 ## Create Card(s)
@@ -54,19 +65,19 @@ if $payload is created as [object of objects], `$lazyLoadedCards` can access the
 
 ```php
 $lazyLoadedCards = $cardFactory->lazyLoadCards();
-$card1           = $lazyLoadedCards->current();   // The first resolved Card instance.
-$card1Key        = $lazyLoadedCards->key();       // The first key of the resolved Card instance.
+$card1           = $lazyLoadedCards->current();   // First resolved Card instance.
+$card1Key        = $lazyLoadedCards->key();       // First key of the resolved Card instance.
 
 $lazyLoadedCards->next();                         // Move to second card.
 
-$card2 = $lazyLoadedCards->current()              // The second resolved Card instance.
+$card2 = $lazyLoadedCards->current()              // Second resolved Card instance.
 
 $lazyLoadedCards->next();                         // Move to third card.
 
-// ...and so on unless (just for demonstration.
-// In actual usage, maybe wrap it in a while loop).
+// ...and so on unless (just for demonstration. In
+// real usage, maybe wrap it in a while loop).
 if ( $lazyLoadedCards->valid() ) {
-    $cardN = $lazyLoadedCards->current();         // The last resolved Card instance.
+    $cardN = $lazyLoadedCards->current();         // Last resolved Card instance.
 
     $lazyLoadedCards->next();
 } else {
@@ -139,7 +150,7 @@ $card        = $cardFactory->createCard('mastercard'); // The element in $payloa
 The [payload](#payload) data should follow the below schema:
 
 |        Key | Data Type                                      | Mandatory |         Polyfill         |
-| ---------: | ---------------------------------------------- | :-------: | :----------------------: |
+| ---------: | :--------------------------------------------- | :-------: | :----------------------: |
 |       type | string                                         | optional  |       Credit Card        |
 |  classname | string (class-string\<[CardInterface]\>)       | optional  | anonymous class[^global] |
 |  checkLuhn | bool                                           | optional  |           true           |
@@ -157,6 +168,7 @@ The [payload](#payload) data should follow the below schema:
 [object of objects]: ../blob/main/Resource/paymentCards.json
 [CardType]: ../blob/main/Src/CardType.php
 [CardInterface]: ../blob/main/Src/CardInterface.php
+[Napas Card]: ../blob/main/Tests/Resource/NapasCard.php
 
 [^global]:
     If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, it will be used instead of using an anonymous class that extends [CardType].
