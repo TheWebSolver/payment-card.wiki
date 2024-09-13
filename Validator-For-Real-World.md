@@ -4,6 +4,8 @@ This example uses valid [Payment Cards] from library and assumes [Luhn Validator
 
 > 💡 Even if Luhn package is not installed, the validation returns the same result. Its just Luhn Validation is skipped.
 
+Corresponding [PHPUnit Test in method: `CustomValidatorTest::testWithAllowedCards()`][default-validator] for the below validation.
+
 ```php
 namespace App\Validation;
 
@@ -14,23 +16,16 @@ use TheWebSolver\Codegarage\PaymentCard\CardFactory as Factory;
 class DefaultValidator {
     use CardResolver;
 
-    private const PAYLOAD = 'Src/Resource/paymentCards.json';
+    private const PAYLOAD = 'Resource/paymentCards.json';
 
     public function __construct(?array $allowedCards = null, Factory $factory = new Factory()) {
         if (empty($allowedCards)) {
             return;
         }
 
-        $this->withoutDefaults();
-
-        $factory = $factory->withPayload(self::PAYLOAD);
-        $cards   = [];
-
-        foreach ($allowedCards as $key) {
-            $cards[] = $factory->createCard(index: $key);
-        }
-
-        $this->setCards(...$cards);
+        $this->withoutDefaults()->setCards(
+            ...array_map( $factory->withPayload( self::PAYLOAD )->createCard( ... ), $allowedCards )
+        );
     }
 
     public function validate(string|int $cardNumber): bool {
@@ -50,3 +45,4 @@ $isValid   = $validator->validate(cardNumber: /*American Express*/ 3782822463100
 
 [Payment Cards]: ../blob/main/Resource/paymentCards.json
 [Luhn Validator]: https://github.com/thewebsolver/luhn-algorithm
+[default-validator]: ../blob/main/Tests/CustomValidatorTest.php
