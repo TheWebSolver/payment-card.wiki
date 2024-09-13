@@ -152,7 +152,7 @@ The [payload](#payload) data should follow the below schema:
 |        Key | Data Type                                        | Mandatory |              Polyfill               |
 | ---------: | :----------------------------------------------- | :-------: | :---------------------------------: |
 |       type | `string`                                         | optional  |             Credit Card             |
-|  classname | `class-string<[CardInterface]>`                  | optional  | [anonymous class](#anonymous-class) |
+|  classname | `class-string<[`[CardInterface]`>]`              | optional  | [anonymous class](#anonymous-class) |
 |  checkLuhn | `bool`                                           | optional  |                true                 |
 |       name | `string`                                         | required  |                 N/A                 |
 |      alias | `string`                                         | required  |                 N/A                 |
