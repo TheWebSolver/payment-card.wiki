@@ -1,6 +1,6 @@
 Factory is one of the core API to generate Payment Cards based on your payload data that follows [CardFactory Schema](#schema).
 
-## Payload
+## [Payload](https://github.com/TheWebSolver/payment-card/wiki/Payload-Chart)
 
 It accepts following data-types to create Cards for you to use in your application:
 
@@ -165,7 +165,7 @@ The [payload](#payload) data should follow the below schema:
 
 - If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, it will be used instead of using an anonymous class that extends [CardType].
 - This concrete class accepts the **_type_** and **_checkLuhn_** Schema values (**_either user provided or polyfilled_**) via its constructor which can then be accessed via their respective [getter methods].
-- When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once cards creation process is finished if you project needs specific class on per payload basis.
+- When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once cards creation process is finished if your project needs specific class on per payload basis.
 
 [data itself]: ../blob/main/Tests/Resource/PhpArray.php
 [a closure]: ../blob/main/Tests/Resource/PhpCallable.php
