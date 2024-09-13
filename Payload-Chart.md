@@ -11,7 +11,7 @@ Optional keys whose values are provided in payload examples ([With Keys](#with-k
 
 <table>
 <thead>
-<th>PHP Indexed Array of Associate Arrays</th>
+<th>PHP Indexed Array of Associative Arrays</th>
 <th>JSON Array of Objects</th>
 </thead>
 <tbody>
