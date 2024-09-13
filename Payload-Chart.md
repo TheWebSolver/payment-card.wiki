@@ -1,5 +1,7 @@
 Payload that follows [CardFactory Schema](https://github.com/TheWebSolver/payment-card/wiki/Factory#schema).
 
+## Optional Key Usage
+
 Optional keys whose values are provided in payload examples ([With Keys](#with-keys) and [Without Keys](#without-keys)) below:
 
 | Card Name   | Schema Key  | Schema Value | Getter Method                    |

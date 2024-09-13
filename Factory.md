@@ -164,7 +164,7 @@ The [payload](#payload) data should follow the below schema:
 ### Anonymous Class
 
 - If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, it will be used instead of using an anonymous class that extends [CardType].
-- This concrete class accepts the **_type_** and **_checkLuhn_** Schema values (**_either user provided or polyfilled_**) via its constructor which can then be accessed via their respective getter methods.
+- This concrete class accepts the **_type_** and **_checkLuhn_** Schema values (**_either user provided or polyfilled_**) via its constructor which can then be accessed via their respective [getter methods].
 - When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once cards creation process is finished if you project needs specific class on per payload basis.
 
 [data itself]: ../blob/main/Tests/Resource/PhpArray.php
@@ -175,3 +175,4 @@ The [payload](#payload) data should follow the below schema:
 [CardType]: ../blob/main/Src/CardType.php
 [CardInterface]: ../blob/main/Src/CardInterface.php
 [Napas Card]: ../blob/main/Tests/Resource/NapasCard.php
+[getter methods]: https://github.com/TheWebSolver/payment-card/wiki/Payload-Chart/#optional-key-usage
