@@ -116,7 +116,7 @@ $phpFilePath = 'path/to/phpPayload.php';
 $cards       = CardFactory::createFromPhpFile(path: $phpFilePath);
 
 
-$jsonFilePath = 'path/to/jsonPayload.php';
+$jsonFilePath = 'path/to/jsonPayload.json';
 $cards        = CardFactory::createFromJsonFile(path: $jsonFilePath);
 
 // Alternatively, use:
