@@ -149,17 +149,25 @@ $card        = $cardFactory->createCard('mastercard'); // The element in $payloa
 
 The [payload](#payload) data should follow the below schema:
 
-|        Key | Data Type                                      | Mandatory |         Polyfill         |
-| ---------: | :--------------------------------------------- | :-------: | :----------------------: |
-|       type | string                                         | optional  |       Credit Card        |
-|  classname | string (class-string\<[CardInterface]\>)       | optional  | anonymous class[^global] |
-|  checkLuhn | bool                                           | optional  |           true           |
-|       name | string                                         | required  |           N/A            |
-|      alias | string                                         | required  |           N/A            |
-| breakpoint | array<string\|int>                             | required  |           N/A            |
-|       code | array{0:string,1:int}                          | required  |           N/A            |
-|     length | array<int,string\|int\|array<int,string\|int>> | required  |           N/A            |
-|    idRange | array<int,string\|int\|array<int,string\|int>> | required  |           N/A            |
+|        Key | Data Type                                      | Mandatory |           Polyfill            |
+| ---------: | :--------------------------------------------- | :-------: | :---------------------------: |
+|       type | string                                         | optional  |          Credit Card          |
+|  classname | string (class-string\<[CardInterface]\>)       | optional  | [anonymous class](#anonymous) |
+|  checkLuhn | bool                                           | optional  |             true              |
+|       name | string                                         | required  |              N/A              |
+|      alias | string                                         | required  |              N/A              |
+| breakpoint | array<string\|int>                             | required  |              N/A              |
+|       code | array{0:string,1:int}                          | required  |              N/A              |
+|     length | array<int,string\|int\|array<int,string\|int>> | required  |              N/A              |
+|    idRange | array<int,string\|int\|array<int,string\|int>> | required  |              N/A              |
+
+<div id="anonymous"><b>Anonymous Class</b></div>
+
+> If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, it will be used instead of using an anonymous class that extends [CardType].
+
+> This concrete class accepts the **_type_** and **_checkLuhn_** Schema values (**_either user provided or polyfilled_**) via its constructor which can then be accessed via their respective getter methods.
+
+> When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once cards creation process is finished if you project needs specific class on per payload basis.
 
 [data itself]: ../blob/main/Tests/Resource/PhpArray.php
 [a closure]: ../blob/main/Tests/Resource/PhpCallable.php
@@ -169,8 +177,3 @@ The [payload](#payload) data should follow the below schema:
 [CardType]: ../blob/main/Src/CardType.php
 [CardInterface]: ../blob/main/Src/CardInterface.php
 [Napas Card]: ../blob/main/Tests/Resource/NapasCard.php
-
-[^global]:
-    If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, it will be used instead of using an anonymous class that extends [CardType].
-    This concrete class accepts the **_type_** and **_checkLuhn_** Schema values (**_either user provided or polyfilled_**) Via its constructor which can then be accessed Via their respective getter methods.
-    When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once cards creation process is finished if you project needs specific class on per payload basis.
