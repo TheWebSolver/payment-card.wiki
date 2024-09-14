@@ -156,17 +156,17 @@ $card        = $cardFactory->createCard('mastercard'); // Using $payload block o
 
 The [payload](#payload) data must follow the schema described below to create Card instance:
 
-|        Key | Data Type                                        | Mandatory |  Polyfill   |
-| ---------: | :----------------------------------------------- | :-------: | :---------: |
-|       type | `string`                                         | optional  | Credit Card |
-|  classname | `class-string<`[CardInterface]`>`                | optional  | [CardType]  |
-|  checkLuhn | `bool`                                           | optional  |    true     |
-|       name | `string`                                         | required  |     N/A     |
-|      alias | `string`                                         | required  |     N/A     |
-| breakpoint | `array<string\|int>`                             | required  |     N/A     |
-|       code | `array{0:string,1:int}`                          | required  |     N/A     |
-|     length | `array<int,string\|int\|array<int,string\|int>>` | required  |     N/A     |
-|    idRange | `array<int,string\|int\|array<int,string\|int>>` | required  |     N/A     |
+|        Key | Data Type                                        | Requirement |  Polyfill   |
+| ---------: | :----------------------------------------------- | :---------: | :---------: |
+|       type | `string`                                         |  optional   | Credit Card |
+|  classname | `class-string<`[CardInterface]`>`                |  optional   | [CardType]  |
+|  checkLuhn | `bool`                                           |  optional   |    true     |
+|       name | `string`                                         |  mandatory  |      -      |
+|      alias | `string`                                         |  mandatory  |      -      |
+| breakpoint | `array<string\|int>`                             |  mandatory  |      -      |
+|       code | `array{0:string,1:int}`                          |  mandatory  |      -      |
+|     length | `array<int,string\|int\|array<int,string\|int>>` |  mandatory  |      -      |
+|    idRange | `array<int,string\|int\|array<int,string\|int>>` |  mandatory  |      -      |
 
 ### Accepted Parameters
 
