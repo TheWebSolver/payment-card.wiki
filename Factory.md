@@ -27,12 +27,18 @@ $cardFactory = (new CardFactory())->withPayload($payload);
 
 ## Set/Reset Global Card Class
 
-Concrete Payment Card class can be used that will be instantiated instead of an [anonymous class](#anonymous-class) when factory creates Card.
+Concrete Payment Card class can be used that will be instantiated instead of the default [CardType] class when factory creates Card.
 
-> ⚡ If $payload data has [`classname` Schema Key](#schema) to define its own classname, it'll override this globally set Concrete Payment Card class ([Napas Card] as in the example below).
+💡 Order priority for using concrete class ([that accepts two parameters](#accepted-parameters)) when Cards are created:
+
+- The $payload data's [`classname` Schema Key](#schema) value
+- Globally set to the factory if not found in $payload
+- [CardType] base class if not found in factory
 
 ```php
+use TheWebSolver\Codegarage\PaymentCard\CardType;
 use TheWebSolver\Codegarage\Test\Resource\NapasCard;
+use TheWebSolver\Codegarage\PaymentCard\CardFactory;
 
 CardFactory::setGlobalCardClass(NapasCard::class);
 
@@ -43,12 +49,12 @@ foreach ($cardFactory->createCards() as $card) {
     $isNapasCardInstance = $card instanceof NapasCard; // true
 }
 
-// Globally set "NapasCard" class can be cleared. It will fallback
-// to an anonymous class unless global Card class is set again.
+// Globally set "NapasCard" class can be cleared. It will fallback to
+// default "CardType" class unless global Card class is set again.
 CardFactory::resetGlobalCardClass();
 
 foreach ($cardFactory->createCards() as $card) {
-    $isNapasCardInstance = $card instanceof NapasCard; // false
+    $isNapasCardInstance = $card instanceof CardType; // true
 }
 ```
 
@@ -150,27 +156,24 @@ $card        = $cardFactory->createCard('mastercard'); // Using $payload block o
 
 The [payload](#payload) data must follow the schema described below to create Card instance:
 
-|        Key | Data Type                                        | Mandatory |              Polyfill               |
-| ---------: | :----------------------------------------------- | :-------: | :---------------------------------: |
-|       type | `string`                                         | optional  |             Credit Card             |
-|  classname | `class-string<`[CardInterface]`>`                | optional  | [anonymous class](#anonymous-class) |
-|  checkLuhn | `bool`                                           | optional  |                true                 |
-|       name | `string`                                         | required  |                 N/A                 |
-|      alias | `string`                                         | required  |                 N/A                 |
-| breakpoint | `array<string\|int>`                             | required  |                 N/A                 |
-|       code | `array{0:string,1:int}`                          | required  |                 N/A                 |
-|     length | `array<int,string\|int\|array<int,string\|int>>` | required  |                 N/A                 |
-|    idRange | `array<int,string\|int\|array<int,string\|int>>` | required  |                 N/A                 |
+|        Key | Data Type                                        | Mandatory |  Polyfill   |
+| ---------: | :----------------------------------------------- | :-------: | :---------: |
+|       type | `string`                                         | optional  | Credit Card |
+|  classname | `class-string<`[CardInterface]`>`                | optional  | [CardType]  |
+|  checkLuhn | `bool`                                           | optional  |    true     |
+|       name | `string`                                         | required  |     N/A     |
+|      alias | `string`                                         | required  |     N/A     |
+| breakpoint | `array<string\|int>`                             | required  |     N/A     |
+|       code | `array{0:string,1:int}`                          | required  |     N/A     |
+|     length | `array<int,string\|int\|array<int,string\|int>>` | required  |     N/A     |
+|    idRange | `array<int,string\|int\|array<int,string\|int>>` | required  |     N/A     |
 
-### Anonymous Class
+### Accepted Parameters
 
-- Anonymous class is an unnamed class that extends [abstract CardType class][cardType] to create a one-off object.
-- If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, this global classname will be used instead of an anonymous class.
-- Both anonymous as well as globally set class accepts following two parameter values via its constructor:
-  - **_$type_**
-  - **_$checkLuhn_**
-    These values can either be **_from the payload_** or **_polyfilled_** if not found in the payload. These values can then be accessed via their respective [getter methods].
-- When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once Cards creation process is finished if the project needs specific class on per payload basis.
+- Concrete class (either from _$payload_ or _factory_ or _base_) accepts following two parameters via its constructor:
+  - **$type**
+  - **$checkLuhn**
+- Parameter values can either be **_from the payload_** or **_polyfilled_** if not found in the payload. These values can then be accessed via their respective [getter methods].
 
 [data itself]: ../blob/main/Tests/Resource/PhpArray.php
 [a closure]: ../blob/main/Tests/Resource/PhpCallable.php
