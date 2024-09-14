@@ -1,5 +1,7 @@
 Payload that follows [CardFactory Schema](https://github.com/TheWebSolver/payment-card/wiki/Factory#schema).
 
+Payload [With Keys](#with-keys) and [Without Keys](#without-keys) demonstrates **_three_** of the common Payment Card types.
+
 ## Optional Key Usage
 
 Optional keys whose values are provided in payload examples ([With Keys](#with-keys) and [Without Keys](#without-keys)) below:

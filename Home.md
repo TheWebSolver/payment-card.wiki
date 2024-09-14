@@ -2,7 +2,7 @@
 
 # Welcome
 
-This package can be used to validate various Payment Cards such as Debit/Credit Card. For more interoperability, the Luhn validation is not enforced by default but can easily be incorporated with [first-party](https://github.com/thewebsolver/luhn-algorithm) package.
+This package can be used to validate various Payment Cards such as Debit/Credit Card. For more flexibility, the Luhn validation is not enforced by default but can easily be incorporated with [first-party](https://github.com/thewebsolver/luhn-algorithm) package.
 
 > If [Luhn Algorithm](https://github.com/thewebsolver/luhn-algorithm) package is not installed, the Luhn validation is skipped. Meaning the Card Number will never be checked against Luhn Algorithm and will always pass the Luhn Validation.
 

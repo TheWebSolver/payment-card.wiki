@@ -1,12 +1,12 @@
-Factory is one of the core API to generate Payment Cards based on your payload data that follows [CardFactory Schema](#schema).
+Factory is one of the core API to generate Payment Cards based on the payload data that follows [CardFactory Schema](#schema).
 
 ## [Payload](https://github.com/TheWebSolver/payment-card/wiki/Payload-Chart)
 
-It accepts following data-types to create Cards for you to use in your application:
+It accepts following data-types to create Cards:
 
 1. (**HIGHLY RECOMMENDED**) a JSON file (can be an [array of objects] or a [object of objects]).
-2. an array (can be an associative array) that contains an associative arrays of data.
-3. a PHP file that has data in format described in #2 but returns:
+2. an indexed or associative PHP array that contains an associative arrays.
+3. a PHP file that has data format described in #2 but returns:
    - [data itself] (RECOMMENDED).
    - [a closure].
    - [an invocable anonymous class].
@@ -27,24 +27,24 @@ $cardFactory = (new CardFactory())->withPayload($payload);
 
 ## Set/Reset Global Card Class
 
-You can use a concrete Payment Card class that will be instantiated when creating cards from your $payload.
+Concrete Payment Card class can be used that will be instantiated instead of an [anonymous class](#anonymous-class) when factory creates Card.
 
-> ⚡ If your $payload uses [`classname` Schema Key](#schema) to define custom classname, it'll override the globally set Card classname ([Napas Card] as in the example below).
+> ⚡ If $payload data has [`classname` Schema Key](#schema) to define its own classname, it'll override this globally set Concrete Payment Card class ([Napas Card] as in the example below).
 
 ```php
 use TheWebSolver\Codegarage\Test\Resource\NapasCard;
 
-$payload     = 'path/to/cards.json';
-$cardFactory = (new CardFactory($payload));
-
 CardFactory::setGlobalCardClass(NapasCard::class);
+
+$payload     = 'path/to/cards.json';
+$cardFactory = new CardFactory($payload);
 
 foreach ($cardFactory->createCards() as $card) {
     $isNapasCardInstance = $card instanceof NapasCard; // true
 }
 
-// If you want to switch to an anonymous class from
-// "NapasCard" class on subsequent card creation.
+// Globally set "NapasCard" class can be cleared. It will fallback
+// to an anonymous class unless global Card class is set again.
 CardFactory::resetGlobalCardClass();
 
 foreach ($cardFactory->createCards() as $card) {
@@ -58,24 +58,25 @@ foreach ($cardFactory->createCards() as $card) {
 
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = (new CardFactory($payload));
+$cardFactory = new CardFactory($payload);
 ```
 
-if $payload is created as [object of objects], `$lazyLoadedCards` can access the key also.
+if $payload is an [object of objects], `$lazyLoadedCards` can access the key also.
 
 ```php
 $lazyLoadedCards = $cardFactory->lazyLoadCards();
 $card1           = $lazyLoadedCards->current();   // First resolved Card instance.
 $card1Key        = $lazyLoadedCards->key();       // First key of the resolved Card instance.
 
-$lazyLoadedCards->next();                         // Move to second card.
+$lazyLoadedCards->next();                         // Move to second Card.
 
-$card2 = $lazyLoadedCards->current()              // Second resolved Card instance.
+$card2 = $lazyLoadedCards->current();             // Second resolved Card instance.
 
-$lazyLoadedCards->next();                         // Move to third card.
+$lazyLoadedCards->next();                         // Move to third Card.
 
-// ...and so on unless (just for demonstration. In
-// real usage, maybe wrap it in a while loop).
+// ...and so on unless all Cards are loaded. This
+// is just for demonstration. In real usage,
+// maybe wrap it in a while loop.
 if ( $lazyLoadedCards->valid() ) {
     $cardN = $lazyLoadedCards->current();         // Last resolved Card instance.
 
@@ -84,7 +85,7 @@ if ( $lazyLoadedCards->valid() ) {
     $cardN = $lazyLoadedCards->current();         // null.
 }
 
-// Without requesting key.
+// Without preserving keys.
 $lazyLoadedCards = $cardFactory->lazyLoadCards(preserveKeys: false);
 ```
 
@@ -94,16 +95,16 @@ $lazyLoadedCards = $cardFactory->lazyLoadCards(preserveKeys: false);
 
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = (new CardFactory($payload));
+$cardFactory = new CardFactory($payload);
 ```
 
-if $payload is created as [object of objects], then keys will be preserved and $cards will be an associative array.
+if $payload is an [object of objects], then keys will be preserved and $cards will be an associative array.
 
 ```php
 $cards = $cardFactory->createCards();
 ```
 
-In this case, $cards will be an indexed array with no keys preserved.
+But this feature can be disabled by passing parameter `preserveKeys` value as `false`.
 
 ```php
 $cards = $cardFactory->createCards(preserveKeys: false);
@@ -122,10 +123,10 @@ $cards        = CardFactory::createFromJsonFile(path: $jsonFilePath);
 // Alternatively, use:
 $cards = CardFactory::createFromFile(path: $phpOrJsonFilePath);
 
-// For lazyload version (in any of the above static methods), use:
+// For lazyload version (applies any of the above static methods), use:
 $lazyLoadedCards = CardFactory::createFromFile(path: $filePath, lazyload: true);
 
-// For lazyload without keys version (in any of the above static methods), use:
+// For lazyload without keys version (applies any of the above static methods), use:
 $lazyLoadedCards = CardFactory::createFromFile(path: $filePath, preserveKeys: false, lazyload: true);
 ```
 
@@ -133,21 +134,21 @@ $lazyLoadedCards = CardFactory::createFromFile(path: $filePath, preserveKeys: fa
 
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = (new CardFactory($payload));
-$card        = $cardFactory->createCard(); // The first element of the $payload.
+$cardFactory = new CardFactory($payload);
+$card        = $cardFactory->createCard(); // Using $payload first block of JSON object data.
 ```
 
-if $payload is created as [object of objects], then use that key to get a specific card.
+if $payload is an [object of objects], then object key can be used to get a specific Card.
 
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = (new CardFactory($payload));
-$card        = $cardFactory->createCard('mastercard'); // The element in $payload with its key as "mastercard".
+$cardFactory = new CardFactory($payload);
+$card        = $cardFactory->createCard('mastercard'); // Using $payload block of JSON object data whose key is "mastercard".
 ```
 
 ## Schema
 
-The [payload](#payload) data should follow the below schema:
+The [payload](#payload) data must follow the schema described below to create Card instance:
 
 |        Key | Data Type                                        | Mandatory |              Polyfill               |
 | ---------: | :----------------------------------------------- | :-------: | :---------------------------------: |
@@ -163,9 +164,13 @@ The [payload](#payload) data should follow the below schema:
 
 ### Anonymous Class
 
-- If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, it will be used instead of using an anonymous class that extends [CardType].
-- This concrete class accepts the **_type_** and **_checkLuhn_** Schema values (**_either user provided or polyfilled_**) via its constructor which can then be accessed via their respective [getter methods].
-- When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once cards creation process is finished if your project needs specific class on per payload basis.
+- Anonymous class is an unnamed class that extends [abstract CardType class][cardType] to create a one-off object.
+- If `CardFactory::setGlobalCardClass()` is used to define a concrete classname, this global classname will be used instead of an anonymous class.
+- Both anonymous as well as globally set class accepts following two parameter values via its constructor:
+  - **_$type_**
+  - **_$checkLuhn_**
+    These values can either be **_from the payload_** or **_polyfilled_** if not found in the payload. These values can then be accessed via their respective [getter methods].
+- When `CardFactory::setGlobalCardClass()` is used, `CardFactory::resetGlobalCardClass()` can also be used once Cards creation process is finished if the project needs specific class on per payload basis.
 
 [data itself]: ../blob/main/Tests/Resource/PhpArray.php
 [a closure]: ../blob/main/Tests/Resource/PhpCallable.php
