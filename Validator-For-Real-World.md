@@ -2,6 +2,8 @@ This example uses valid [Payment Cards] from library and assumes [Luhn Validator
 
 > 💡 Even if Luhn package is not installed, the validation returns the same result. Its just Luhn Validation is skipped.
 
+Recommended to use [Validator with both Resolvers](#using-both-resolvers) based on payload (**_$allowedCards_**).
+
 ## Using Normal Resolver
 
 Corresponding [PHPUnit Test][cardResolver] for below validation.
@@ -164,7 +166,66 @@ array(13) {
 }
 ```
 
+## Using Both Resolvers
+
+Corresponding [PHPUnit Test][bothResolver] for below validation. Here, both resolver traits are used. If only allowed Cards are provided as payload, then validation is performed in batch. Otherwise, validation is performed using default Cards.
+
+```php
+namespace App\Validation;
+
+use TheWebSolver\Codegarage\PaymentCard\Traits\CardResolver;
+use TheWebSolver\Codegarage\PaymentCard\Traits\BatchResolver;
+use TheWebSolver\Codegarage\PaymentCard\CardInterface as Card;
+use TheWebSolver\Codegarage\PaymentCard\CardFactory as Factory;
+
+class Validator {
+    use CardResolver, BatchResolver {
+        BatchResolver::getCoveredCards as public;
+    }
+
+    private bool $useBatch = false;
+
+    /** @param string|mixed[]|null $allowedCards */
+    public function __construct(
+        string|array|null $allowedCards,
+        private readonly Factory $factory = new Factory()
+    ) {
+        if ( empty( $allowedCards ) ) {
+            return;
+        }
+
+        $this->useBatch = true;
+
+        $factory->withPayload( $allowedCards );
+    }
+
+    public function validate( string|int $cardNumber ): bool {
+        $card = ! $this->useBatch
+            ? $this->resolveCardFromNumber( $cardNumber )
+            : $this->resolveCardFromNumberIn( batch: $this->factory->lazyLoadCards(), number: $cardNumber );
+
+        return $card instanceof Card;
+    }
+}
+
+$validator = new Validator(allowedCards: null);
+
+$validator->validate(/*American Express*/ 378282246310005); // true
+count($validator->getCoveredCards());                       // 0
+
+$validator = new Validator(allowedCards: 'Resource/paymentCards.json');
+
+$validator->validate(/*American Express*/ 378282246310005); // true
+count($validator->getCoveredCards());                       // 1
+
+$validator = new Validator(allowedCards: 'Resource/paymentCards.json');
+
+$validator->validate(/*Mastercard*/ 5105105105105100); // true
+count($validator->getCoveredCards());                  // 3
+```
+
 [Payment Cards]: ../blob/main/Resource/paymentCards.json
 [Luhn Validator]: https://github.com/thewebsolver/luhn-algorithm
 [cardResolver]: ../blob/main/Tests/CustomValidatorTest.php#L53
 [batchResolver]: ../blob/main/Tests/CustomValidatorTest.php#L81
+[bothResolver]: ../blob/main/Tests/CustomValidatorTest.php#L130
