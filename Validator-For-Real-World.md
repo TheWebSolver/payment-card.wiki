@@ -1,10 +1,10 @@
-## Using Defaults
-
 This example uses valid [Payment Cards] from library and assumes [Luhn Validator] package is installed.
 
 > 💡 Even if Luhn package is not installed, the validation returns the same result. Its just Luhn Validation is skipped.
 
-Corresponding [PHPUnit Test][default-validator] for the below validation.
+## Using Normal Resolver
+
+Corresponding [PHPUnit Test][cardResolver] for below validation.
 
 ```php
 namespace App\Validation;
@@ -38,15 +38,133 @@ class DefaultValidator {
 
 // All default cards are allowed.
 $validator = new DefaultValidator();
-$isValid   = $validator->validate(cardNumber: /*Master Card*/ 5105105105105100); // true
+$isValid   = $validator->validate(cardNumber: /*Mastercard*/ 5105105105105100); // true
 
 // Only three cards are allowed.
 $validator = new DefaultValidator(allowedCards: ['americanExpress', 'dinersClub', 'visa']);
 $NoOfCards = count( $validator->getCards() );                                        // 3
-$isValid   = $validator->validate(cardNumber: /*Master Card*/ 5105105105105100);     // false
+$isValid   = $validator->validate(cardNumber: /*Mastercard*/ 5105105105105100);      // false
 $isValid   = $validator->validate(cardNumber: /*American Express*/ 378282246310005); // true
+```
+
+## Using Batch Resolver
+
+Corresponding [PHPUnit Test][cardResolver] for below validation. Here, two batches of allowed Cards are used for validation.
+
+```php
+namespace App\Validation;
+
+use TheWebSolver\Codegarage\PaymentCard\Traits\BatchResolver;
+
+class BatchValidator {
+    use BatchResolver {
+        getCoveredCards as public;
+        resetCoveredCards as public;
+    }
+
+    /** @var array{first:string,second:string} */
+    private array $batches;
+
+    public function __construct() {
+        // Define file paths for allowed Cards to resolve Card in batch.
+        $this->batches = array(
+            'first'  => 'Tests/Resource/Cards.json',
+            'second' => 'Resource/paymentCards.json',
+        );
+    }
+
+    public function validate( string|int $cardNumber ): bool {
+        $firstBatch = Factory::createFromJsonFile( path: $this->batches['first'], lazyload: true );
+
+        if ( $this->resolveCardFromNumberIn( $firstBatch, $cardNumber ) ) {
+            return true;
+        }
+
+        $secondBatch = Factory::createFromJsonFile( path: $this->batches['second'], lazyload: true );
+
+        return $this->resolveCardFromNumberIn( $secondBatch, $cardNumber ) ? true : false;
+    }
+};
+
+$validator = new BatchValidator();
+$validator->validate(/*American Express*/ 378282246310005); // true
+count($validator->getCoveredCards());                       // 4
+
+var_dump($validator->getCoveredCards());
+// Loaded all cards in memory from the first batch to validate but loaded
+// only American Express Card in second batch (valid Card Number).
+array(4) {
+  'napas' =>
+  string(7) "invalid"
+  'gpn' =>
+  string(7) "invalid"
+  'humo' =>
+  string(7) "invalid"
+  'american-express' =>
+  string(5) "valid"
+}
+
+$validator->resetCoveredCards();
+
+$validator->validate(/*Mastercard*/ 5105105105105100); // true
+count($validator->getCoveredCards());                  // 6
+
+var_dump($validator->getCoveredCards());
+// Loaded all cards in memory from the first batch to validate but loaded
+// only three cards in second batch up-to Mastercard (valid Card Number).
+array(6) {
+  'napas' =>
+  string(7) "invalid"
+  'gpn' =>
+  string(7) "invalid"
+  'humo' =>
+  string(7) "invalid"
+  'american-express' =>
+  string(7) "invalid"
+  'diners-club' =>
+  string(7) "invalid"
+  'mastercard' =>
+  string(5) "valid"
+}
+
+$validator->resetCoveredCards();
+
+$validator->validate('invalid card number'); // false
+count($validator->getCoveredCards());        // 13
+
+var_dump($validator->getCoveredCards());
+// Loaded all cards from both batches but no match found.
+array(13) {
+  'napas' =>
+  string(7) "invalid"
+  'gpn' =>
+  string(7) "invalid"
+  'humo' =>
+  string(7) "invalid"
+  'american-express' =>
+  string(7) "invalid"
+  'diners-club' =>
+  string(7) "invalid"
+  'mastercard' =>
+  string(7) "invalid"
+  'troy' =>
+  string(7) "invalid"
+  'discover' =>
+  string(7) "invalid"
+  'unionpay' =>
+  string(7) "invalid"
+  'maestro' =>
+  string(7) "invalid"
+  'visa' =>
+  string(7) "invalid"
+  'jcb' =>
+  string(7) "invalid"
+  'mir' =>
+  string(7) "invalid"
+}
 ```
 
 [Payment Cards]: ../blob/main/Resource/paymentCards.json
 [Luhn Validator]: https://github.com/thewebsolver/luhn-algorithm
-[default-validator]: ../blob/main/Tests/CustomValidatorTest.php#L52
+[cardResolver]: ../blob/main/Tests/CustomValidatorTest.php#L53
+[batchResolver]: ../blob/main/Tests/CustomValidatorTest.php#L81
