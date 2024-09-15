@@ -49,7 +49,7 @@ $isValid   = $validator->validate(cardNumber: /*American Express*/ 3782822463100
 
 ## Using Batch Resolver
 
-Corresponding [PHPUnit Test][cardResolver] for below validation. Here, two batches of allowed Cards are used for validation.
+Corresponding [PHPUnit Test][batchResolver] for below validation. Here, two batches of allowed Cards are used for validation.
 
 ```php
 namespace App\Validation;
