@@ -119,20 +119,13 @@ $cards = $cardFactory->createCards(preserveKeys: false);
 #### Via Static Methods
 
 ```php
-$phpFilePath = 'path/to/phpPayload.php';
-$cards       = CardFactory::createFromPhpFile(path: $phpFilePath);
-
-
-$jsonFilePath = 'path/to/jsonPayload.json';
-$cards        = CardFactory::createFromJsonFile(path: $jsonFilePath);
-
-// Alternatively, use:
+// Payload resource path in either PHP or JSON format.
 $cards = CardFactory::createFromFile(path: $phpOrJsonFilePath);
 
-// For lazyload version (applies any of the above static methods), use:
+// For lazyload version, use:
 $lazyLoadedCards = CardFactory::createFromFile(path: $filePath, lazyload: true);
 
-// For lazyload without keys version (applies any of the above static methods), use:
+// For lazyload version without keys, use:
 $lazyLoadedCards = CardFactory::createFromFile(path: $filePath, preserveKeys: false, lazyload: true);
 ```
 
@@ -156,23 +149,23 @@ $card        = $cardFactory->createCard('mastercard'); // Using $payload block o
 
 The [payload](#payload) data must follow the schema described below to create Card instance:
 
-|        Key | Data Type                                        | Requirement |  Polyfill   |
-| ---------: | :----------------------------------------------- | :---------: | :---------: |
-|       type | `string`                                         |  optional   | Credit Card |
-|  classname | `class-string<`[CardInterface]`>`                |  optional   | [CardType]  |
-|  checkLuhn | `bool`                                           |  optional   |    true     |
-|       name | `string`                                         |  mandatory  |      -      |
-|      alias | `string`                                         |  mandatory  |      -      |
-| breakpoint | `array<string\|int>`                             |  mandatory  |      -      |
-|       code | `array{0:string,1:int}`                          |  mandatory  |      -      |
-|     length | `array<int,string\|int\|array<int,string\|int>>` |  mandatory  |      -      |
-|    idRange | `array<int,string\|int\|array<int,string\|int>>` |  mandatory  |      -      |
+|        Key | Data Type                         | Requirement |  Polyfill   |
+| ---------: | :-------------------------------- | :---------: | :---------: |
+|       type | `string`                          |  optional   | Credit Card |
+|  classname | `class-string<`[CardInterface]`>` |  optional   | [CardType]  |
+|  checkLuhn | `bool`                            |  optional   |    true     |
+|       name | `string`                          |  mandatory  |      -      |
+|      alias | `string`                          |  mandatory  |      -      |
+| breakpoint | `list<int>`                       |  mandatory  |      -      |
+|       code | `array{name:string,size:int}`     |  mandatory  |      -      |
+|     length | `list<int\|list<int>>`            |  mandatory  |      -      |
+|    idRange | `list<int\|list<int>>`            |  mandatory  |      -      |
 
 ### Accepted Parameters
 
-- Concrete class (either from _$payload_ or _factory_ or _base_) accepts following two parameters via its constructor:
-  - **$type**
-  - **$checkLuhn**
+- Concrete class (either from _$payload_ or _factory_ or _base_) accepts following two parameters via its constructor in the given order:
+  1. **$type**
+  2. **$checkLuhn**
 - Parameter values can either be **_from the payload_** or **_polyfilled_** if not found in the payload. These values can then be accessed via their respective [getter methods].
 
 [data itself]: ../blob/main/Tests/Resource/PhpArray.php
