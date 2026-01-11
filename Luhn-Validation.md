@@ -1,12 +1,12 @@
 ## Preface
 
-The [abstract] `CardType::isNumberValid()` method internally uses `CardType::matchesLuhnAlgorithm($cardNumber, $shouldRun = true)` method to validate Luhn Algorithm.
+The [base class][base] `PaymentCardType::isNumberValid()` method internally uses `PaymentCardType::matchesLuhnAlgorithm($cardNumber, $shouldRun = true)` method to validate Luhn Algorithm.
 
 > 💡 Luhn validation only fails when `$shouldRun` is set to `true` and [Luhn Algorithm][luhn] package is installed and it's validation fails.
 
 > 🎉 In every other scenario, the Luhn Validation always passes.
 
-In order to override this behavior, you will need to extend the [abstract] class with your own implementation.
+In order to override this behavior, you will need to extend the [base class][base] with your own implementation.
 
 ## Validation always pass
 
@@ -19,9 +19,9 @@ In this case, you also do not need to install the [Luhn Algorithm][luhn] package
 ```php
 namespace App\Validation;
 
-use TheWebSolver\Codegarage\PaymentCard\CardType;
+use TheWebSolver\Codegarage\PaymentCard\PaymentCardType;
 
-class CustomCard extends CardType {
+class CustomCard extends PaymentCardType {
     public static function matchesLuhnAlgorithm( string $value, bool $shouldRun = true ): bool {
         $isValidLuhn = self::someLogicToComputeLuhnAlgorithm();
 
@@ -31,12 +31,12 @@ class CustomCard extends CardType {
     }
 
     private static function someLogicToComputeLuhnAlgorithm(): bool {
-        return false;
+        return false; // ...compute logic here that returns bool.
     }
 }
 ```
 
-In your application, use above `CustomCard` class to create a new Payment Card. Based on logic from above method `CustomCard::someLogicToComputeLuhnAlgorithm()` _(which explicitly returns `false`)_, the Luhn validation should fail when the number is validated.
+Use above `CustomCard` class to create a new Payment Card. Based on logic from above method `CustomCard::someLogicToComputeLuhnAlgorithm()` _(which explicitly returns `false`)_, the Luhn validation should fail when the number is validated.
 
 ```php
 use App\Validation\CustomCard;
@@ -49,5 +49,5 @@ $americanExpressCard = (new CustomCard())
 $isValidCard = $americanExpressCard->isNumberValid(378282246310005); // false
 ```
 
-[abstract]: ../blob/main/Src/CardType.php
+[base]: ../blob/main/Src/PaymentCardType.php
 [luhn]: https://github.com/thewebsolver/luhn-algorithm

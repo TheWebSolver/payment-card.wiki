@@ -11,155 +11,107 @@ It accepts following data-types to create Cards:
    - [a closure].
    - [an invocable anonymous class].
 
-### Via Constructor
-
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = new CardFactory($payload);
-```
-
-### Via Method
-
-```php
-$payload     = 'path/to/cards.json';
-$cardFactory = (new CardFactory())->withPayload($payload);
+$cardFactory = new PaymentCardFactory($payload);
 ```
 
 ## Set/Reset Global Card Class
 
-Concrete Payment Card class can be used that will be instantiated instead of the default [CardType] class when factory creates Card.
+Concrete Payment Card class can be used that will be instantiated instead of [base Payment Card Type class][PaymentCardType] class when factory creates Card.
 
 💡 Order priority for using concrete class ([that accepts two parameters](#accepted-parameters)) when Cards are created:
 
 - The $payload data's [`classname` Schema Key](#schema) value
 - Globally set to the factory if not found in $payload
-- [CardType] base class if not found in factory
+- [base Payment Card Type class][PaymentCardType] if not found in factory
 
 ```php
-use TheWebSolver\Codegarage\PaymentCard\CardType;
 use TheWebSolver\Codegarage\Test\Resource\NapasCard;
-use TheWebSolver\Codegarage\PaymentCard\CardFactory;
+use TheWebSolver\Codegarage\PaymentCard\PaymentCardType;
+use TheWebSolver\Codegarage\PaymentCard\PaymentCardFactory;
 
-CardFactory::setGlobalCardClass(NapasCard::class);
+PaymentCardFactory::setGlobalCardClass(NapasCard::class);
 
 $payload     = 'path/to/cards.json';
-$cardFactory = new CardFactory($payload);
+$cardFactory = new PaymentCardFactory($payload);
 
 foreach ($cardFactory->createCards() as $card) {
     $isNapasCardInstance = $card instanceof NapasCard; // true
 }
 
 // Globally set "NapasCard" class can be cleared. It will fallback to
-// default "CardType" class unless global Card class is set again.
-CardFactory::resetGlobalCardClass();
+// default "PaymentCardType" class unless global Card class is set again.
+PaymentCardFactory::resetGlobalCardClass();
 
 foreach ($cardFactory->createCards() as $card) {
-    $isNapasCardInstance = $card instanceof CardType; // true
+    $isNapasCardInstance = $card instanceof PaymentCardType; // true
 }
 ```
 
-## Create Card(s)
+## Create Card
 
-### LazyLoaded Cards
+### LazyLoad
 
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = new CardFactory($payload);
-```
+$cardFactory = new PaymentCardFactory($payload);
+$loader      = $cardFactory->lazyload();
+$card1       = $loader->current(); // First resolved Card instance.
+$card1Key    = $loader->key();     // First key of the resolved Card instance.
 
-if $payload is an [object of objects], `$lazyLoadedCards` can access the key also.
-
-```php
-$lazyLoadedCards = $cardFactory->lazyLoadCards();
-$card1           = $lazyLoadedCards->current();   // First resolved Card instance.
-$card1Key        = $lazyLoadedCards->key();       // First key of the resolved Card instance.
-
-$lazyLoadedCards->next();                         // Move to second Card.
-
-$card2 = $lazyLoadedCards->current();             // Second resolved Card instance.
-
-$lazyLoadedCards->next();                         // Move to third Card.
+$loader->next();             // Move to second Card.
+$card2 = $loader->current(); // Second resolved Card instance.
+$loader->next();             // Move to third Card.
 
 // ...and so on unless all Cards are loaded. This
 // is just for demonstration. In real usage,
 // maybe wrap it in a while loop.
-if ( $lazyLoadedCards->valid() ) {
-    $cardN = $lazyLoadedCards->current();         // Last resolved Card instance.
-
-    $lazyLoadedCards->next();
+if ( $loader->valid() ) {
+    $cardN = $loader->current(); // Last resolved Card instance.
+    $loader->next();
 } else {
-    $cardN = $lazyLoadedCards->current();         // null.
+    $cardN = $loader->current(); // null.
 }
-
-// Without preserving keys.
-$lazyLoadedCards = $cardFactory->lazyLoadCards(preserveKeys: false);
 ```
 
-### All Cards
-
-#### Via Factory Instance
+### Direct
 
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = new CardFactory($payload);
+$cardFactory = new PaymentCardFactory($payload);
+
+// Returns Card instance from the first payload index.
+$card = $cardFactory->create();
+
+// Returns Card instance that has payload index key: "mastercard".
+$card = $cardFactory->create('mastercard');
 ```
 
-if $payload is an [object of objects], then keys will be preserved and $cards will be an associative array.
+### Static Method
 
-```php
-$cards = $cardFactory->createCards();
-```
-
-But this feature can be disabled by passing parameter `preserveKeys` value as `false`.
-
-```php
-$cards = $cardFactory->createCards(preserveKeys: false);
-```
-
-#### Via Static Methods
-
-```php
-// Payload resource path in either PHP or JSON format.
-$cards = CardFactory::createFromFile(path: $phpOrJsonFilePath);
-
-// For lazyload version, use:
-$lazyLoadedCards = CardFactory::createFromFile(path: $filePath, lazyload: true);
-
-// For lazyload version without keys, use:
-$lazyLoadedCards = CardFactory::createFromFile(path: $filePath, preserveKeys: false, lazyload: true);
-```
-
-### Single Card
+This method loads card lazily which is equivalent to [lazyload](#lazyload) using factory constructor.
 
 ```php
 $payload     = 'path/to/cards.json';
-$cardFactory = new CardFactory($payload);
-$card        = $cardFactory->createCard(); // Using $payload first block of JSON object data.
-```
-
-if $payload is an [object of objects], then object key can be used to get a specific Card.
-
-```php
-$payload     = 'path/to/cards.json';
-$cardFactory = new CardFactory($payload);
-$card        = $cardFactory->createCard('mastercard'); // Using $payload block of JSON object data whose key is "mastercard".
+$cardFactory = PaymentCardFactory::createFromFile($payload);
 ```
 
 ## Schema
 
 The [payload](#payload) data must follow the schema described below to create Card instance:
 
-|        Key | Data Type                         | Requirement |  Polyfill   |
-| ---------: | :-------------------------------- | :---------: | :---------: |
-|       type | `string`                          |  optional   | Credit Card |
-|  classname | `class-string<`[CardInterface]`>` |  optional   | [CardType]  |
-|  checkLuhn | `bool`                            |  optional   |    true     |
-|       name | `string`                          |  mandatory  |      -      |
-|      alias | `string`                          |  mandatory  |      -      |
-| breakpoint | `list<int>`                       |  mandatory  |      -      |
-|       code | `array{name:string,size:int}`     |  mandatory  |      -      |
-|     length | `list<int\|list<int>>`            |  mandatory  |      -      |
-|    idRange | `list<int\|list<int>>`            |  mandatory  |      -      |
+|        Key | Data Type                       | Requirement |     Polyfill      |
+| ---------: | :------------------------------ | :---------: | :---------------: |
+|       type | `string`                        |  optional   |    Credit Card    |
+|  classname | `class-string<`[PaymentCard]`>` |  optional   | [PaymentCardType] |
+|  checkLuhn | `bool`                          |  optional   |       true        |
+|       name | `string`                        |  mandatory  |         -         |
+|      alias | `string`                        |  mandatory  |         -         |
+| breakpoint | `list<int>`                     |  mandatory  |         -         |
+|       code | `array{name:string,size:int}`   |  mandatory  |         -         |
+|     length | `list<int\|list<int>>`          |  mandatory  |         -         |
+|    idRange | `list<int\|list<int>>`          |  mandatory  |         -         |
 
 ### Accepted Parameters
 
@@ -173,7 +125,7 @@ The [payload](#payload) data must follow the schema described below to create Ca
 [an invocable anonymous class]: ../blob/main/Tests/Resource/PhpInvocable.php
 [array of objects]: ../blob/main/Tests/Resource/Cards.json
 [object of objects]: ../blob/main/Resource/paymentCards.json
-[CardType]: ../blob/main/Src/CardType.php
-[CardInterface]: ../blob/main/Src/CardInterface.php
+[PaymentCardType]: ../blob/main/Src/PaymentCardType.php
+[PaymentCard]: ../blob/main/Src/PaymentCard.php
 [Napas Card]: ../blob/main/Tests/Resource/NapasCard.php
 [getter methods]: https://github.com/TheWebSolver/payment-card/wiki/Payload-Chart/#optional-key-usage

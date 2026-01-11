@@ -1,4 +1,4 @@
-Payload that follows [CardFactory Schema](https://github.com/TheWebSolver/payment-card/wiki/Factory#schema).
+Payload that follows [PaymentCardFactory Schema](https://github.com/TheWebSolver/payment-card/wiki/Factory#schema).
 
 Payload [With Keys](#with-keys) and [Without Keys](#without-keys) demonstrates **_three_** of the common Payment Card types.
 
@@ -23,34 +23,34 @@ Optional keys whose values are provided in payload examples ([With Keys](#with-k
 <td>
 
 ```php
-array(
-    array(
+[
+    [
         'alias'      => 'american-express',
         'name'       => 'American Express',
-        'breakpoint' => array(4, 10),
-        'code'       => array("CID", 4),
-        'length'     => array(15),
-        'idRange'    => array(34, 37),
-    ),
-    array(
+        'code'       => ['name' => "CID", 'size' => 4],
+        'breakpoint' => [4, 10],
+        'length'     => [15],
+        'idRange'    => [34, 37],
+    ],
+    [
         'alias'      => 'diners-club',
         'name'       => 'Diners Club',
         'checkLuhn'  => false,
-        'breakpoint' => array(4, 10),
-        'code'       => array("CVV", 3),
-        'length'     => array(16, array(14, 19)),
-        'idRange'    => array(55, 30, 36, 38, 39),
-    ),
-    array(
+        'code'       => ['name' => "CVV", 'size' => 3],
+        'breakpoint' => [4, 10],
+        'length'     => [16, [14, 19]],
+        'idRange'    => [55, 30, 36, 38, 39],
+    ],
+    [
         'alias'      => 'visa',
         'name'       => 'Visa',
-        'type'       => CardFactory::DEBIT_CARD,
-        'breakpoint' => array(4, 8, 12),
-        'code'       => array("CVV", 3),
-        'length'     => array(13, 16, 19),
-        'idRange'    => array(4),
-    ),
-);
+        'type'       => PaymentCardFactory::DEBIT_CARD,
+        'code'       => ['name' => "CVV", 'size' => 3],
+        'breakpoint' => [4, 8, 12],
+        'length'     => [13, 16, 19],
+        'idRange'    => [4],
+    ],
+];
 ```
 
 </td>
@@ -61,8 +61,8 @@ array(
   {
     "alias": "american-express",
     "name": "American Express",
+    "code": {"name": "CID", "size": 4},
     "breakpoint": [4, 10],
-    "code": ["CID", 4],
     "length": [15],
     "idRange": [34, 37]
   },
@@ -70,8 +70,8 @@ array(
     "alias": "diners-club",
     "name": "Diners Club",
     "checkLuhn": false,
+    "code": {"name": "CVV", "size": 3},
     "breakpoint": [4, 10],
-    "code": ["CVV", 3],
     "length": [16, [14, 19]],
     "idRange": [55, 30, 36, 38, 39]
   },
@@ -79,8 +79,8 @@ array(
     "alias": "visa",
     "name": "Visa",
     "type": "Debit Card",
+    "code": {"name": "CVV", "size": 3},
     "breakpoint": [4, 8, 12],
-    "code": ["CVV", 3],
     "length": [13, 16, 19],
     "idRange": [4]
   }
@@ -95,8 +95,7 @@ array(
 Getting **Diners Club** Card instance from factory.
 
 ```php
-$factory = new CardFactory($payload);
-$card    = $factory->createCard(index: 1);
+$dinersClub = (new PaymentCardFactory($payload))->create(1);
 ```
 
 ## With Keys
@@ -111,34 +110,34 @@ $card    = $factory->createCard(index: 1);
 <td>
 
 ```php
-array(
-    'americanExpress' => array(
+[
+    'americanExpress' => [
         'alias'      => 'american-express',
         'name'       => 'American Express',
-        'breakpoint' => array(4, 10),
-        'code'       => array("CID", 4),
-        'length'     => array(15),
-        'idRange'    => array(34, 37),
-    ),
-    'dinersClub' => array(
+        'code'       => ['name' => "CID", 'size' => 4],
+        'breakpoint' => [4, 10],
+        'length'     => [15],
+        'idRange'    => [34, 37],
+    ],
+    'dinersClub' => [
         'alias'      => 'diners-club',
         'name'       => 'Diners Club',
         'checkLuhn'  => false,
-        'breakpoint' => array(4, 10),
-        'code'       => array("CVV", 3),
-        'length'     => array(16, array(14, 19)),
-        'idRange'    => array(55, 30, 36, 38, 39),
-    ),
-    'visa' => array(
+        'code'       => ['name' => "CVV", 'size' => 3],
+        'breakpoint' => [4, 10],
+        'length'     => [16, [14, 19]],
+        'idRange'    => [55, 30, 36, 38, 39],
+    ],
+    'visa' => [
         'alias'      => 'visa',
         'name'       => 'Visa',
-        'type'       => CardFactory::DEBIT_CARD,
-        'breakpoint' => array(4, 8, 12),
-        'code'       => array("CVV", 3),
-        'length'     => array(13, 16, 19),
-        'idRange'    => array(4),
-    ),
-);
+        'type'       => PaymentCardFactory::DEBIT_CARD,
+        'code'       => ['name' => "CVV", 'size' => 3],
+        'breakpoint' => [4, 8, 12],
+        'length'     => [13, 16, 19],
+        'idRange'    => [4],
+    ],
+];
 ```
 
 </td>
@@ -149,8 +148,8 @@ array(
   "americanExpress": {
     "alias": "american-express",
     "name": "American Express",
+    "code": {"name": "CID", "size": 4},
     "breakpoint": [4, 10],
-    "code": ["CID", 4],
     "length": [15],
     "idRange": [34, 37]
   },
@@ -158,8 +157,8 @@ array(
     "alias": "diners-club",
     "name": "Diners Club",
     "checkLuhn": false,
+    "code": {"name": "CVV", "size": 3},
     "breakpoint": [4, 10],
-    "code": ["CVV", 3],
     "length": [16, [14, 19]],
     "idRange": [55, 30, 36, 38, 39]
   },
@@ -167,8 +166,8 @@ array(
     "alias": "visa",
     "name": "Visa",
     "type": "Debit Card",
+    "code": {"name": "CVV", "size": 3},
     "breakpoint": [4, 8, 12],
-    "code": ["CVV", 3],
     "length": [13, 16, 19],
     "idRange": [4]
   }
@@ -182,6 +181,5 @@ array(
 Getting **Diners Club** Card instance from factory.
 
 ```php
-$factory = new CardFactory($payload);
-$card    = $factory->createCard(index: 'dinersClub');
+$dinersClub = (new PaymentCardFactory($payload))->create('dinersClub');
 ```
