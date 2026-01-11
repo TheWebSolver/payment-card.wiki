@@ -32,13 +32,14 @@ $troy = [
 $domesticCardsFactory      = new PaymentCardFactory(['troy' => $troy /* ...other domestic cards */]);
 $internationalCardsFactory = new PaymentCardFactory(['discover' => $discover /* ...other globally accepted cards */]);
 
-// Passing in domestic factory will use the TROY payload data first, and never even uses international factory.
+// Passing in domestic factory as first argument will use the TROY payload data,
+// and never even uses international factory when validating TROY card number.
 $validator = new PaymentCardValidator( $domesticCardsFactory, $internationalCardsFactory );
 $validator->validate(6500830000000002); // true. Validates using domestic cards factory only.
 $validator->getCoveredCardStatus();     // ['troy' => Status::Success]
 
 $validator = new PaymentCardValidator( $domesticCardsFactory, $internationalCardsFactory );
-$validator->validate(6011000990139424); // true. Validation fails on domestic but passes using international cards factory.
+$validator->validate(6011000990139424); // true. Validation fails on domestic but passes with international cards factory.
 $validator->getCoveredCardStatus();     // ['troy' => Status::Failure, 'discover' => Status::Success]
 ```
 
