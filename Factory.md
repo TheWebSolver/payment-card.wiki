@@ -1,4 +1,4 @@
-Factory is one of the core API to generate Payment Cards based on the payload data that follows [CardFactory Schema](#schema).
+Factory is one of the core API to generate Payment Cards based on the payload data that follows [PaymentCardFactory Schema](#schema).
 
 ## [Payload](https://github.com/TheWebSolver/payment-card/wiki/Payload-Chart)
 
@@ -18,7 +18,7 @@ $cardFactory = new PaymentCardFactory($payload);
 
 ## Set/Reset Global Card Class
 
-Concrete Payment Card class can be used that will be instantiated instead of [base Payment Card Type class][PaymentCardType] class when factory creates Card.
+Concrete Payment Card class can be used that will be instantiated instead of [base Payment Card Type class][PaymentCardType] class when factory creates Card. For eg: creating concrete classes such as **CreditCard**, **DebitCard**, **TravelCard**, etc to differentiate it based on your application logic.
 
 💡 Order priority for using concrete class ([that accepts two parameters](#accepted-parameters)) when Cards are created:
 
@@ -41,7 +41,7 @@ foreach ($cardFactory->createCards() as $card) {
 }
 
 // Globally set "NapasCard" class can be cleared. It will fallback to
-// default "PaymentCardType" class unless global Card class is set again.
+// default "PaymentCardType" class unless global Card class is set again after reset is invoked.
 PaymentCardFactory::resetGlobalCardClass();
 
 foreach ($cardFactory->createCards() as $card) {
@@ -49,7 +49,7 @@ foreach ($cardFactory->createCards() as $card) {
 }
 ```
 
-## Create Card
+## Create Payment Card
 
 ### LazyLoad
 
@@ -81,20 +81,18 @@ if ( $loader->valid() ) {
 $payload     = 'path/to/cards.json';
 $cardFactory = new PaymentCardFactory($payload);
 
-// Returns Card instance from the first payload index.
-$card = $cardFactory->create();
-
 // Returns Card instance that has payload index key: "mastercard".
 $card = $cardFactory->create('mastercard');
 ```
 
-### Static Method
+### Helper Method
 
-This method loads card lazily which is equivalent to [lazyload](#lazyload) using factory constructor.
+This method instantiates factory statically.
 
 ```php
 $payload     = 'path/to/cards.json';
 $cardFactory = PaymentCardFactory::createFromFile($payload);
+$lazyload    = $cardFactory->lazyload();
 ```
 
 ## Schema
@@ -126,6 +124,6 @@ The [payload](#payload) data must follow the schema described below to create Ca
 [array of objects]: ../blob/main/Tests/Resource/Cards.json
 [object of objects]: ../blob/main/Resource/paymentCards.json
 [PaymentCardType]: ../blob/main/Src/PaymentCardType.php
-[PaymentCard]: ../blob/main/Src/PaymentCard.php
+[PaymentCard]: ../blob/main/Src/Interfaces/PaymentCard.php
 [Napas Card]: ../blob/main/Tests/Resource/NapasCard.php
 [getter methods]: https://github.com/TheWebSolver/payment-card/wiki/Payload-Chart/#optional-key-usage

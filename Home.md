@@ -8,7 +8,7 @@ This package can be used to validate various Payment Cards such as Debit/Credit 
 
 ## Features
 
-- [Payment Card Interface](../blob/main/Src/PaymentCard.php): Contract to create implementation of Payment Card
+- [Payment Card Interface](../blob/main/Src/Interfaces/PaymentCard.php): Contract to create implementation of Payment Card
 - [Payment Card Factory](../blob/main/Src/PaymentCardFactory.php): Card Factory to create Payment Cards on demand from an array, a PHP file, or a [JSON](../blob/main/Resource/paymentCards.json) file (recommended)
 - [Payment Card Type](../blob/main/Src/PaymentCardType.php): Base class used by Card Factory that can be extended for specific card type. Eg: [test Napas Card](../blob/main/Tests/Fixture/NapasCard.php)
 - [Traits](../blob/main/Src/Traits): Promote composition over inheritance for maximum flexibility and fluent Developer Experience
@@ -55,7 +55,7 @@ $allCardsValidator = new PaymentCardValidator(new PaymentCardFactory($payload));
 $allCardsValidator->validate($americanExpressCardNumber); // true
 $allCardsValidator->validate($discoverCardNumber);        // true
 
-// If application only allows subset of payment cards, then the payload indices can be passed as a second parameter.
+// If application only allows subset of payment cards, then allowed payload indices can be passed as a second parameter.
 $allowedPayloadIndices = [ 'americanExpress', 'mastercard', 'visa' ];
 $allowedCardsValidator = new PaymentCardValidator(new PaymentCardFactory($payload, $allowedPayloadIndices));
 
